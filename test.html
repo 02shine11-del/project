@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>測試圖表</title>
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #1a1a1a;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        #chart {
+            width: 800px;
+            height: 400px;
+            background: #2a2a2a;
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>TradingView 圖表測試</h1>
+    <button onclick="loadData()">載入測試數據</button>
+    <div id="chart"></div>
+    
+    <script>
+        let chart = null;
+        let candlestickSeries = null;
+        
+        // 初始化圖表
+        function initChart() {
+            console.log('初始化圖表...');
+            
+            chart = LightweightCharts.createChart(document.getElementById('chart'), {
+                width: 800,
+                height: 400,
+                layout: {
+                    background: { color: '#1a1a1a' },
+                    textColor: '#ffffff',
+                },
+                grid: {
+                    vertLines: { color: '#2d2d2d' },
+                    horzLines: { color: '#2d2d2d' },
+                },
+                crosshair: {
+                    mode: LightweightCharts.CrosshairMode.Normal,
+                },
+                rightPriceScale: {
+                    borderColor: '#404040',
+                },
+                timeScale: {
+                    borderColor: '#404040',
+                    timeVisible: true,
+                    secondsVisible: false,
+                },
+            });
+            
+            candlestickSeries = chart.addCandlestickSeries({
+                upColor: '#27ae60',
+                downColor: '#e74c3c',
+                borderDownColor: '#e74c3c',
+                borderUpColor: '#27ae60',
+                wickDownColor: '#e74c3c',
+                wickUpColor: '#27ae60',
+            });
+            
+            console.log('圖表初始化完成');
+        }
+        
+        // 生成測試數據
+        function generateTestData() {
+            const data = [
+                { time: '2023-12-01', open: 100, high: 105, low: 95, close: 102 },
+                { time: '2023-12-02', open: 102, high: 108, low: 100, close: 106 },
+                { time: '2023-12-03', open: 106, high: 110, low: 104, close: 108 },
+                { time: '2023-12-04', open: 108, high: 112, low: 106, close: 110 },
+                { time: '2023-12-05', open: 110, high: 115, low: 108, close: 113 },
+                { time: '2023-12-06', open: 113, high: 118, low: 111, close: 116 },
+                { time: '2023-12-07', open: 116, high: 120, low: 114, close: 118 },
+                { time: '2023-12-08', open: 118, high: 122, low: 116, close: 120 },
+                { time: '2023-12-09', open: 120, high: 125, low: 118, close: 123 },
+                { time: '2023-12-10', open: 123, high: 128, low: 121, close: 126 }
+            ];
+            
+            return data;
+        }
+        
+        // 載入數據
+        function loadData() {
+            console.log('載入測試數據...');
+            const data = generateTestData();
+            console.log('生成的數據:', data);
+            
+            if (candlestickSeries) {
+                candlestickSeries.setData(data);
+                console.log('數據已設置到圖表');
+            } else {
+                console.error('candlestickSeries 未初始化');
+            }
+        }
+        
+        // 頁面載入完成後初始化
+        window.addEventListener('load', () => {
+            console.log('頁面載入完成，開始初始化...');
+            setTimeout(() => {
+                initChart();
+                setTimeout(() => {
+                    loadData();
+                }, 1000);
+            }, 500);
+        });
+    </script>
+</body>
+</html>

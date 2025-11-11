@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>簡單測試</title>
+  <!-- 🔒 鎖定版本，避免抓到奇怪 build -->
+  <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    :root { --bg:#1a1a1a; --panel:#2a2a2a; --text:#fff; }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    h1 { margin: 0 0 12px; }
+    #chart {
+      width: 100%;
+      max-width: 1000px;
+      height: 520px;
+      background: var(--panel);
+      border: 1px solid #333;
+    }
+    #status { max-width: 1000px; margin-top: 10px; font-size: 14px; opacity: .9; }
+    .err { color: #ff6b6b; }
+    .ok  { color: #26a69a; }
+  </style>
+</head>
+<body>
+  <h1>📊 簡單測試</h1>
+  <div id="chart"></div>
+  <div id="status">等待載入…</div>
+
+  <script>
+    const el = document.getElementById('chart');
+    const statusEl = document.getElementById('status');
+    function setStatus(msg, ok=true){ statusEl.textContent = msg; statusEl.className = ok ? 'ok' : 'err'; console.log('[status]', msg); }
+
+    // 0) 檢查 CDN
+    console.log('[lib]', window.LightweightCharts && window.LightweightCharts.version);
+    if (!window.LightweightCharts || !window.LightweightCharts.createChart) {
+      setStatus('❌ 沒載到 Lightweight-Charts（請檢查網路/CDN）', false);
+      throw new Error('LightweightCharts not loaded');
+    }
+
+    // 1) 建立圖表（避免用變數名 chart）
+    el.style.width = '100%';
+    el.style.height = '520px';
+    const tv = window.LightweightCharts.createChart(el, {
+      width: el.clientWidth,
+      height: el.clientHeight,
+      layout: { background: { color: '#1a1a1a' }, textColor: '#ffffff' },
+      grid: { vertLines: { color: '#2d2d2d' }, horzLines: { color: '#2d2d2d' } },
+      timeScale: { timeVisible: true, secondsVisible: false },
+      rightPriceScale: { borderColor: '#404040' }
+    });
+    console.log('[createChart] typeof tv =', typeof tv, tv);
+
+    if (!tv || typeof tv.addCandlestickSeries !== 'function') {
+      setStatus('❌ 建立圖表失敗（addCandlestickSeries 不存在）', false);
+      throw new Error('Chart API missing');
+    }
+
+    const candle = tv.addCandlestickSeries({
+      upColor: '#26a69a', downColor: '#ef5350',
+      borderVisible: false, wickUpColor: '#26a69a', wickDownColor: '#ef5350',
+    });
+
+    async function loadFromAPI(symbol, start, end) {
+      const url = `/api/prices?symbol=${encodeURIComponent(symbol)}&start=${start}&end=${end}`;
+      console.log('[fetch]', url);
+      setStatus(`載入 ${symbol} ${start} ~ ${end}…`);
+      const res = await fetch(url);
+      const json = await res.json();
+      console.log('[api]', json);
+
+      if (!res.ok) throw new Error(json.error || 'api error');
+      if (!json.items || !json.items.length) throw new Error('no data returned');
+
+      const data = json.items.map(d => ({
+        time: d.time,
+        open: +d.open, high: +d.high, low: +d.low, close: +d.close
+      }));
+      console.log('[setData] n=', data.length, data[0], '...', data[data.length-1]);
+
+      candle.setData(data);
+      tv.timeScale().fitContent();
+      setStatus(`✅ 完成：${json.symbol}（${data.length} 筆）`);
+    }
+
+    (async () => {
+      try { await loadFromAPI('1315.TW', '2025-09-01', '2025-09-30'); }
+      catch (e) { console.error(e); setStatus('載入失敗：' + e.message, false); }
+    })();
+
+    window.addEventListener('resize', () => {
+      tv.applyOptions({ width: el.clientWidth, height: el.clientHeight });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>線圖測試</title>
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+    <style>
+        body {
+            background: #1a1a1a;
+            color: white;
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        #chart {
+            width: 800px;
+            height: 400px;
+            background: #2a2a2a;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>📈 線圖測試</h1>
+    <div id="chart"></div>
+    
+    <script>
+        // 創建圖表
+        const chart = LightweightCharts.createChart(document.getElementById('chart'), {
+            width: 800,
+            height: 400,
+            layout: {
+                background: { color: '#1a1a1a' },
+                textColor: '#ffffff',
+            },
+            grid: {
+                vertLines: { color: '#2d2d2d' },
+                horzLines: { color: '#2d2d2d' },
+            },
+        });
+
+        // 添加線圖系列
+        const lineSeries = chart.addLineSeries({
+            color: '#26a69a',
+            lineWidth: 2,
+        });
+
+        // 使用簡單的線圖數據
+        const data = [
+            { time: '2018-12-22', value: 32.51 },
+            { time: '2018-12-23', value: 31.11 },
+            { time: '2018-12-24', value: 27.02 },
+            { time: '2018-12-25', value: 27.32 },
+            { time: '2018-12-26', value: 25.17 },
+            { time: '2018-12-27', value: 28.89 },
+            { time: '2018-12-28', value: 25.46 },
+            { time: '2018-12-29', value: 23.92 },
+            { time: '2018-12-30', value: 22.68 },
+            { time: '2018-12-31', value: 22.67 },
+        ];
+
+        lineSeries.setData(data);
+
+        console.log('線圖創建完成，數據已載入');
+    </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>股票走勢查詢</title>
+  <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    :root { --bg:#111; --panel:#1d1f22; --text:#fff; }
+    *{box-sizing:border-box} body{background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,Arial;margin:24px}
+    h1{margin:0 0 12px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+    .row input,.row select, .row button{padding:10px 12px;border:1px solid #333;border-radius:8px;background:#151618;color:#fff}
+    .row button{background:#2e7d32;border:0;cursor:pointer}
+    .row button:disabled{opacity:.6;cursor:not-allowed}
+    #chart{width:100%;max-width:1100px;height:560px;background:var(--panel);border:1px solid #2c2c2c;border-radius:10px}
+    #status{margin-top:10px;opacity:.9}
+    .ok{color:#26a69a}.err{color:#ff6b6b}
+  </style>
+</head>
+<body>
+  <h1>📈 股票走勢查詢</h1>
+
+  <div class="row">
+    <select id="symbol"></select>
+    <input id="manual" placeholder="或手動輸入代碼，如 2317.TW" />
+    <input id="start" type="date"/>
+    <input id="end" type="date"/>
+    <button id="load">載入數據</button>
+  </div>
+
+  <div id="chart"></div>
+  <div id="status">就緒</div>
+
+<script>
+const el = document.getElementById('chart');
+const statusEl = document.getElementById('status');
+const dd = document.getElementById('symbol');
+const manual = document.getElementById('manual');
+const start = document.getElementById('start');
+const end = document.getElementById('end');
+const btn = document.getElementById('load');
+
+function setStatus(msg, ok=true){ statusEl.textContent = msg; statusEl.className = ok? 'ok':'err'; console.log('[status]', msg); }
+function todayISO(d=new Date()){ return d.toISOString().slice(0,10); }
+
+// 預設日期：近一個月
+const e = new Date(); const s = new Date(); s.setMonth(e.getMonth()-1);
+start.value = todayISO(s); end.value = todayISO(e);
+
+// 初始化圖表
+if (!window.LightweightCharts || !LightweightCharts.createChart){ setStatus('❌ 圖表庫載入失敗', false); throw new Error('lib'); }
+const tv = LightweightCharts.createChart(el, {
+  width: el.clientWidth, height: el.clientHeight,
+  layout:{ background:{ color:'#1a1a1a' }, textColor:'#ffffff' },
+  grid:{ vertLines:{ color:'#2d2d2d' }, horzLines:{ color:'#2d2d2d' } },
+  timeScale:{ timeVisible:true, secondsVisible:false }
+});
+const candle = tv.addCandlestickSeries({ upColor:'#26a69a', downColor:'#ef5350', borderVisible:false, wickUpColor:'#26a69a', wickDownColor:'#ef5350' });
+let volumeSeries = null;
+
+async function fetchSymbols(){
+  try{
+    const res = await fetch('/api/symbols'); const j = await res.json();
+    if(!res.ok) throw new Error(j.error||'api');
+    dd.innerHTML = '';
+    j.symbols.slice(0,500).forEach(sym=>{ const o=document.createElement('option'); o.value=sym; o.textContent=sym; dd.appendChild(o); });
+    setStatus(`已載入代碼 ${j.symbols.length} 筆`);
+  }catch(err){ setStatus('讀取代碼失敗：'+err.message,false); }
+}
+
+async function loadPrices(symbol, startDate, endDate){
+  btn.disabled = true;
+  try{
+    const url = `/api/prices?symbol=${encodeURIComponent(symbol)}&start=${startDate}&end=${endDate}`;
+    console.log('[fetch]', url);
+    setStatus(`載入 ${symbol} ${startDate}~${endDate}…`);
+    const res = await fetch(url); const j = await res.json();
+    if(!res.ok) throw new Error(j.error||'api error');
+    if(!j.items?.length) throw new Error('沒有資料');
+
+    const data = j.items.map(d=>({ time:d.time, open:+d.open, high:+d.high, low:+d.low, close:+d.close }));
+    candle.setData(data);
+
+    // 成交量（可選）
+    if(!volumeSeries){ volumeSeries = tv.addHistogramSeries({ priceFormat:{ type:'volume' }, priceScaleId:'' }); tv.priceScale('').applyOptions({ scaleMargins:{ top:0.8, bottom:0 } }); }
+    volumeSeries.setData(j.items.map(d=>({ time:d.time, value: +(d.volume||0) })));
+
+    tv.timeScale().fitContent();
+    setStatus(`✅ 完成：${j.symbol}（${data.length} 筆）`);
+  }catch(err){
+    setStatus('載入失敗：'+err.message, false);
+    console.error(err);
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+btn.addEventListener('click', ()=>{
+  const sym = (manual.value.trim() || dd.value || '').trim();
+  const sd = start.value || todayISO(s);
+  const ed = end.value   || todayISO(e);
+  if(!sym){ setStatus('請選擇或輸入代碼', false); return; }
+  loadPrices(sym, sd, ed);
+});
+
+window.addEventListener('resize', ()=> tv.applyOptions({ width: el.clientWidth, height: el.clientHeight }));
+
+// 初始化：載入代碼清單 & 預載第一個
+(async ()=>{
+  await fetchSymbols();
+  const first = manual.value.trim() || dd.value;
+  if(first) loadPrices(first, start.value, end.value);
+})();
+</script>
+</body>
+</html>

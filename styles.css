@@ -1,0 +1,331 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #1a1a1a;
+    color: #ffffff;
+    overflow: hidden;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.header {
+    background-color: #2d2d2d;
+    padding: 15px 20px;
+    border-bottom: 1px solid #404040;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.header h1 {
+    color: #00d4aa;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.controls {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+}
+
+.stock-selector, .time-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stock-selector label, .time-selector label {
+    font-weight: 500;
+    color: #cccccc;
+}
+
+.stock-selector input {
+    padding: 8px 12px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    background-color: #333;
+    color: #fff;
+    font-size: 14px;
+    width: 150px;
+}
+
+.stock-selector input:focus {
+    outline: none;
+    border-color: #00d4aa;
+}
+
+.stock-selector button, .time-selector select {
+    padding: 8px 16px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    background-color: #00d4aa;
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s;
+}
+
+.stock-selector button:hover {
+    background-color: #00b894;
+}
+
+.time-selector select {
+    background-color: #333;
+    color: #fff;
+}
+
+.main-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+.sidebar {
+    width: 280px;
+    background-color: #2d2d2d;
+    border-right: 1px solid #404040;
+    padding: 20px;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.sidebar h3 {
+    color: #00d4aa;
+    margin-bottom: 15px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tool-panel, .indicator-panel, .zoom-panel {
+    margin-bottom: 30px;
+}
+
+.drawing-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tool-btn, .zoom-btn {
+    padding: 10px 15px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    background-color: #404040;
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+    text-align: left;
+}
+
+.tool-btn:hover, .zoom-btn:hover {
+    background-color: #555;
+    border-color: #00d4aa;
+}
+
+.tool-btn.active {
+    background-color: #00d4aa;
+    border-color: #00d4aa;
+}
+
+.clear-btn {
+    background-color: #e74c3c;
+    border-color: #e74c3c;
+}
+
+.clear-btn:hover {
+    background-color: #c0392b;
+}
+
+.indicators {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.indicators label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #cccccc;
+    transition: color 0.3s;
+}
+
+.indicators label:hover {
+    color: #00d4aa;
+}
+
+.indicator-checkbox {
+    width: 16px;
+    height: 16px;
+    accent-color: #00d4aa;
+}
+
+.zoom-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.chart-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #1a1a1a;
+    position: relative;
+}
+
+.chart {
+    flex: 1;
+    min-height: 400px;
+}
+
+.volume-chart {
+    height: 150px;
+    border-top: 1px solid #404040;
+}
+
+.indicator-chart {
+    height: 200px;
+    border-top: 1px solid #404040;
+}
+
+.status-bar {
+    background-color: #2d2d2d;
+    padding: 10px 20px;
+    border-top: 1px solid #404040;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.stock-info {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.stock-info span {
+    font-weight: 600;
+    font-size: 16px;
+}
+
+#currentPrice {
+    color: #00d4aa;
+    font-size: 18px;
+}
+
+.positive {
+    color: #27ae60 !important;
+}
+
+.negative {
+    color: #e74c3c !important;
+}
+
+.crosshair-info {
+    font-size: 14px;
+    color: #cccccc;
+}
+
+.crosshair-info span {
+    color: #00d4aa;
+    font-weight: 500;
+}
+
+/* 響應式設計 */
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 240px;
+    }
+    
+    .controls {
+        gap: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px;
+    }
+    
+    .controls {
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+    }
+    
+    .stock-selector, .time-selector {
+        justify-content: center;
+    }
+    
+    .sidebar {
+        width: 200px;
+    }
+    
+    .status-bar {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+}
+
+/* 滾動條樣式 */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #2d2d2d;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #666;
+}
+
+/* 載入動畫 */
+.loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    font-size: 18px;
+    color: #00d4aa;
+}
+
+.loading::after {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border: 2px solid #00d4aa;
+    border-top: 2px solid transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-left: 10px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}

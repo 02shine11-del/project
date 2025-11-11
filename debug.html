@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>調試版本</title>
+    <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+    <style>
+        body {
+            background: #1a1a1a;
+            color: white;
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        #chart {
+            width: 800px;
+            height: 400px;
+            background: #2a2a2a;
+            margin: 20px 0;
+        }
+        #log {
+            background: #333;
+            padding: 10px;
+            border-radius: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 調試版本</h1>
+    <button onclick="testChart()">測試圖表</button>
+    <button onclick="loadData()">載入數據</button>
+    <button onclick="clearLog()">清除日誌</button>
+    
+    <div id="chart"></div>
+    <div id="log"></div>
+    
+    <script>
+        let chart = null;
+        let candlestickSeries = null;
+        
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `[${time}] ${message}<br>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+        
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+        
+        function testChart() {
+            log('開始測試圖表...');
+            
+            try {
+                // 檢查 TradingView 是否載入
+                if (typeof LightweightCharts === 'undefined') {
+                    log('❌ 錯誤: TradingView 庫未載入');
+                    return;
+                }
+                
+                log('✅ TradingView 庫已載入');
+                log('版本: ' + (LightweightCharts.version || '未知'));
+                
+                // 創建圖表
+                const chartContainer = document.getElementById('chart');
+                log('圖表容器尺寸: ' + chartContainer.clientWidth + 'x' + chartContainer.clientHeight);
+                
+                chart = LightweightCharts.createChart(chartContainer, {
+                    width: 800,
+                    height: 400,
+                    layout: {
+                        background: { color: '#1a1a1a' },
+                        textColor: '#ffffff',
+                    },
+                    grid: {
+                        vertLines: { color: '#2d2d2d' },
+                        horzLines: { color: '#2d2d2d' },
+                    },
+                });
+                
+                log('✅ 圖表創建成功');
+                
+                // 添加K線系列
+                candlestickSeries = chart.addCandlestickSeries({
+                    upColor: '#00ff88',
+                    downColor: '#ff4444',
+                    borderDownColor: '#ff4444',
+                    borderUpColor: '#00ff88',
+                    wickDownColor: '#ff4444',
+                    wickUpColor: '#00ff88',
+                });
+                
+                log('✅ K線系列添加成功');
+                
+            } catch (error) {
+                log('❌ 錯誤: ' + error.message);
+                log('錯誤堆棧: ' + error.stack);
+            }
+        }
+        
+        function loadData() {
+            if (!candlestickSeries) {
+                log('❌ 請先創建圖表');
+                return;
+            }
+            
+            log('開始載入數據...');
+            
+            try {
+                // 生成簡單的測試數據
+                const data = [];
+                let basePrice = 100;
+                const now = new Date();
+                
+                for (let i = 0; i < 10; i++) {
+                    // 使用2024年的數據，確保是過去日期
+                    const date = new Date('2024-10-01');
+                    date.setDate(date.getDate() + i);
+                    const dateStr = date.toISOString().split('T')[0]; // YYYY-MM-DD 格式
+                    
+                    const open = basePrice;
+                    const change = (Math.random() - 0.5) * 10; // 增加價格變化幅度
+                    const close = open + change;
+                    const high = Math.max(open, close) + Math.random() * 5; // 增加高點變化
+                    const low = Math.min(open, close) - Math.random() * 5; // 增加低點變化
+                    
+                    data.push({
+                        time: dateStr,
+                        open: parseFloat(open.toFixed(2)),
+                        high: parseFloat(high.toFixed(2)),
+                        low: parseFloat(low.toFixed(2)),
+                        close: parseFloat(close.toFixed(2))
+                    });
+                    
+                    basePrice = close; // 下一天的基準價格
+                }
+                
+                log('生成的數據: ' + JSON.stringify(data.slice(0, 2)));
+                
+                // 設置數據
+                candlestickSeries.setData(data);
+                log('✅ 數據設置成功');
+                
+                // 調整視圖
+                chart.timeScale().fitContent();
+                log('✅ 視圖調整完成');
+                
+            } catch (error) {
+                log('❌ 載入數據錯誤: ' + error.message);
+                log('錯誤堆棧: ' + error.stack);
+            }
+        }
+        
+        // 頁面載入完成後自動測試
+        window.addEventListener('load', function() {
+            log('頁面載入完成');
+            setTimeout(testChart, 1000);
+        });
+    </script>
+</body>
+</html>

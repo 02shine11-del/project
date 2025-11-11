@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基本股票圖表</title>
+    <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #1a1a1a;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        #chart {
+            width: 800px;
+            height: 400px;
+            background: #2a2a2a;
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        #status {
+            padding: 10px;
+            background: #333;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>📈 基本股票圖表測試</h1>
+    <button onclick="testChart()">測試圖表</button>
+    <button onclick="loadSampleData()">載入樣本數據</button>
+    <div id="status">準備中...</div>
+    <div id="chart"></div>
+    
+    <script>
+        let chart = null;
+        let candlestickSeries = null;
+        
+        function updateStatus(message) {
+            document.getElementById('status').textContent = message;
+            console.log('狀態:', message);
+        }
+        
+        function testChart() {
+            updateStatus('開始測試圖表...');
+            
+            try {
+                // 檢查 TradingView 是否載入
+                if (typeof LightweightCharts === 'undefined') {
+                    updateStatus('錯誤: TradingView 庫未載入');
+                    return;
+                }
+                
+                updateStatus('TradingView 庫已載入，創建圖表...');
+                
+                // 創建圖表
+                chart = LightweightCharts.createChart(document.getElementById('chart'), {
+                    width: 800,
+                    height: 400,
+                    layout: {
+                        background: { color: '#1a1a1a' },
+                        textColor: '#ffffff',
+                    },
+                    grid: {
+                        vertLines: { color: '#2d2d2d' },
+                        horzLines: { color: '#2d2d2d' },
+                    },
+                });
+                
+                // 添加K線系列 - 使用版本4的API
+                candlestickSeries = chart.addCandlestickSeries({
+                    upColor: '#00ff88',
+                    downColor: '#ff4444',
+                    borderDownColor: '#ff4444',
+                    borderUpColor: '#00ff88',
+                    wickDownColor: '#ff4444',
+                    wickUpColor: '#00ff88',
+                });
+                
+                updateStatus('圖表創建成功！點擊載入樣本數據');
+                
+            } catch (error) {
+                updateStatus('錯誤: ' + error.message);
+                console.error('圖表創建失敗:', error);
+            }
+        }
+        
+        function loadSampleData() {
+            if (!candlestickSeries) {
+                updateStatus('請先創建圖表');
+                return;
+            }
+            
+            updateStatus('載入樣本數據...');
+            
+            try {
+                // 簡單的樣本數據
+                const data = [
+                    { time: '2024-01-01', open: 100, high: 110, low: 95, close: 105 },
+                    { time: '2024-01-02', open: 105, high: 115, low: 100, close: 112 },
+                    { time: '2024-01-03', open: 112, high: 120, low: 108, close: 118 },
+                    { time: '2024-01-04', open: 118, high: 125, low: 115, close: 122 },
+                    { time: '2024-01-05', open: 122, high: 130, low: 120, close: 128 },
+                    { time: '2024-01-08', open: 128, high: 135, low: 125, close: 132 },
+                    { time: '2024-01-09', open: 132, high: 140, low: 130, close: 138 },
+                    { time: '2024-01-10', open: 138, high: 145, low: 135, close: 142 }
+                ];
+                
+                candlestickSeries.setData(data);
+                chart.timeScale().fitContent();
+                
+                updateStatus('數據載入成功！圖表應該顯示K線了');
+                
+            } catch (error) {
+                updateStatus('載入數據失敗: ' + error.message);
+                console.error('數據載入失敗:', error);
+            }
+        }
+        
+        // 頁面載入完成後的初始化
+        window.addEventListener('load', function() {
+            updateStatus('頁面載入完成，點擊測試圖表開始');
+        });
+        
+        // 測試 JavaScript 是否正常工作
+        console.log('JavaScript 正在運行...');
+        updateStatus('JavaScript 已載入');
+    </script>
+</body>
+</html>
