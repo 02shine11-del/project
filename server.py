@@ -16,7 +16,7 @@ DB_HOST = os.getenv("DB_HOST", "127.0.0.1")
 DB_PORT = int(os.getenv("DB_PORT", "5433"))          # 你的 DB port
 DB_NAME = os.getenv("DB_NAME", "mytest")             # 你的 DB 名稱
 DB_USER = os.getenv("DB_USER", "postgres")           # 你的 DB 使用者
-DB_PASS = os.getenv("DB_PASS", "")                   # 如有密碼請設環境變數
+DB_PASS = os.getenv("DB_PASS", "1234")                   # 如有密碼請設環境變數
 
 # 表與欄位（預設用你實際 DB 結構，可用環境變數覆寫）
 DB_TABLE    = os.getenv("DB_TABLE",   "public.stock_price")
@@ -257,7 +257,7 @@ if __name__ == "__main__":
         # 自動開瀏覽器（可用環境變數關閉）
         if AUTO_OPEN_BROWSER:
             try:
-                webbrowser.open(f"http://localhost:{PORT}/simple.html")
+                webbrowser.open(f"http://localhost:{PORT}")
             except Exception:
                 pass
 

@@ -3,60 +3,259 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>股票價格查看器 · 左側面板 + 右側圖 + 底部資訊列</title>
+  <title>股票價格查看器</title>
+
+  <!-- TradingView Lightweight Charts -->
   <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+
   <style>
-    :root {
-      --bg: #0f1218;        /* 網頁底色 */
-      --panel: #151a22;     /* 面板底色 */
-      --line: #2a313c;      /* 邊框線色 */
-      --text: #e7edf6;      /* 文字色 */
-      --muted: #9aa4b2;     /* 次要文字 */
-      --up: #22c55e;        /* 上漲色 */
-      --down: #ef4444;      /* 下跌色 */
+    :root{
+      --bg:#0f1218;
+      --panel:#151a22;
+      --line:#2a313c;
+      --text:#e7edf6;
+      --muted:#9aa4b2;
+      --up:#22c55e;
+      --down:#ef4444;
     }
-    *{ box-sizing: border-box; }
-    html, body { height: 100%; }
-    body { margin:0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Noto Sans TC", Helvetica, Arial, sans-serif; }
+    *{box-sizing:border-box;}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",Helvetica,Arial,sans-serif;
+    }
 
-    /* 版面：左側面板 + 右側內容（上：主圖，下：量能；底：HUD） */
-    .app { display: grid; grid-template-columns: 320px 1fr; height: 100vh; }
-    .sidebar { background: var(--panel); border-right: 1px solid var(--line); padding: 16px; overflow:auto; }
-    .content { display: grid; grid-template-rows: auto 1fr auto; }
+    .app{
+      display:grid;
+      grid-template-columns:280px 1fr;
+      height:100vh;
+    }
 
-    .toolbar { display:flex; gap:8px; align-items:center; padding:12px 16px; border-bottom:1px solid var(--line); background: rgba(0,0,0,.15); }
-    .toolbar .tag { padding:6px 10px; border:1px solid var(--line); border-radius:999px; background:#0e131a; }
+    /* 左側面板 */
+    .sidebar{
+      background:var(--panel);
+      border-right:1px solid var(--line);
+      padding:16px;
+      overflow:auto;
+    }
+    .sidebar h3{margin:0 0 12px 0;}
 
-    .charts { display:grid; grid-template-rows: 4fr 1.2fr; gap:8px; padding:8px; }
-    .chart { background:#0c0f14; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+    .group{margin-bottom:18px;}
+    .group-title{margin:0 0 8px 0;font-weight:600;}
 
-    .hud { display:flex; flex-wrap:wrap; gap:16px; align-items:center; padding:10px 16px; border-top:1px solid var(--line); background: rgba(0,0,0,.2); font-size:13px; }
-    .hud .kv { display:inline-flex; gap:6px; align-items:baseline; }
-    .hud .label { color: var(--muted); }
+    .row{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:8px;
+    }
 
-    /* 控制元件 */
-    .group { margin-bottom: 18px; }
-    .group-title { font-weight:600; margin:0 0 10px 0; }
-    .row { display:grid; grid-template-columns: 1fr auto; gap:8px; }
-    .input, .select, .btn { height:36px; padding:0 12px; border-radius:10px; border:1px solid var(--line); background:#0e131a; color:var(--text); outline:none; }
-    .btn { cursor:pointer; background:#111720; }
-    .btn:active { transform: translateY(1px); }
-    .switch { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:#0e131a; margin-bottom:8px; }
-    .status { color: var(--muted); font-size:12px; margin-top:8px; }
+    .input,.select,.btn{
+      height:36px;
+      padding:0 12px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      background:#0e131a;
+      color:var(--text);
+      outline:none;
+    }
+    .btn{
+      cursor:pointer;
+      background:#111720;
+    }
+    .btn:active{transform:translateY(1px);}
+    .status{color:var(--muted);font-size:12px;margin-top:6px;}
+
+    .switch{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      background:#0e131a;
+      margin-bottom:8px;
+    }
+
+    .view-row{display:flex;gap:8px;}
+
+    /* 自訂日期 */
+    .date-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin-top:6px;
+    }
+    .date-row input{
+      height:32px;
+      padding:0 8px;
+      border-radius:8px;
+      border:1px solid var(--line);
+      background:#0e131a;
+      color:var(--text);
+    }
+    .date-switch{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      margin-top:8px;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    /* 右側主要區域 */
+    .main{
+      display:grid;
+      grid-template-rows:auto 1fr auto;
+    }
+
+    /* 上方股票 tab + 分頁 tab */
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:8px 12px;
+      border-bottom:1px solid var(--line);
+      background:rgba(0,0,0,.2);
+    }
+    .tab-row{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .chip{
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#0e131a;
+      font-size:13px;
+      cursor:pointer;
+      color:var(--muted);
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+    }
+    .chip.active{
+      background:#2563eb;
+      border-color:#2563eb;
+      color:#fff;
+    }
+    .chip-close{
+      margin-left:4px;
+      font-size:12px;
+      opacity:0.6;
+      cursor:pointer;
+    }
+    .chip-close:hover{
+      opacity:1;
+    }
+
+    .page-tabs{
+      display:flex;
+      gap:6px;
+    }
+    .tab-btn{
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#0e131a;
+      color:var(--muted);
+      font-size:13px;
+      cursor:pointer;
+    }
+    .tab-btn.active{
+      background:#e5e7eb;
+      color:#111827;
+      border-color:#e5e7eb;
+    }
+
+    .chart-pane{
+      position:relative;
+      padding:8px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .chart-pane.hidden{display:none;}
+
+    #chart{
+      flex:1 1 auto;
+      min-height:260px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      overflow:hidden;
+      background:#0c0f14;
+    }
+    #volumeChart{
+      height:150px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      overflow:hidden;
+      background:#0c0f14;
+    }
+
+    #compareChart{
+      flex:1 1 auto;
+      min-height:280px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      overflow:hidden;
+      background:#0c0f14;
+    }
+    .compare-note{
+      font-size:12px;
+      color:var(--muted);
+      padding:0 4px 4px 4px;
+    }
+
+    /* HUD */
+    #hud{
+      display:flex;
+      flex-wrap:wrap;
+      gap:16px;
+      align-items:center;
+      padding:8px 16px;
+      border-top:1px solid var(--line);
+      background:rgba(0,0,0,.2);
+      font-size:13px;
+    }
+    #hud .kv{display:inline-flex;gap:6px;align-items:baseline;}
+    #hud .label{color:var(--muted);}
+
+    /* 查無資料 overlay（主圖） */
+    #noDataMsg{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      color:var(--muted);
+      font-size:20px;
+      pointer-events:none;
+      text-shadow:0 0 4px rgba(0,0,0,.8);
+      z-index:5;
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- 左側面板 -->
+    <!-- 左側控制面板 -->
     <aside class="sidebar">
-      <h3 style="margin:0 0 12px 0;">📊 股票價格查看器</h3>
+      <h3>📊 股票價格查看器</h3>
+
+      <!-- 查詢條件 -->
       <div class="group">
+        <div class="group-title">查詢條件</div>
         <div class="row">
-          <input id="symbol" class="input" value="1101.TW" placeholder="輸入代碼，如 1101.TW" />
+          <input id="stockSymbol" class="input" value="1101.TW"
+                 placeholder="輸入代碼，如 1101 或 1101.TW" />
           <button id="loadBtn" class="btn">載入</button>
         </div>
         <div style="margin-top:8px">
-          <select id="range" class="select">
+          <select id="timeframe" class="select">
+            <option value="1D">1天</option>
+            <option value="5D">5天</option>
             <option value="1M">1個月</option>
             <option value="3M" selected>3個月</option>
             <option value="6M">6個月</option>
@@ -64,290 +263,108 @@
             <option value="2Y">2年</option>
           </select>
         </div>
-        <div class="status" id="status">尚未載入</div>
+
+        <!-- 自訂日期區間 -->
+        <label class="date-switch">
+          <input type="checkbox" id="useCustom" />
+          使用自訂日期區間
+        </label>
+        <div class="date-row">
+          <input type="date" id="startDate">
+          <input type="date" id="endDate">
+        </div>
+
+        <div id="status" class="status">尚未載入</div>
       </div>
 
+      <!-- 觀察清單 -->
       <div class="group">
-        <p class="group-title">技術指標</p>
-        <label class="switch"><input type="checkbox" id="sma20" class="indicator" checked> SMA(20)</label>
-        <label class="switch"><input type="checkbox" id="sma50" class="indicator" checked> SMA(50)</label>
-        <label class="switch"><input type="checkbox" id="ema12" class="indicator"> EMA(12)</label>
-        <label class="switch"><input type="checkbox" id="ema26" class="indicator" checked> EMA(26)</label>
-        <label class="switch"><input type="checkbox" id="bb" class="indicator" checked> 布林帶(20, k=2)</label>
-      </div>
-
-      <div class="group">
-        <p class="group-title">視圖</p>
+        <div class="group-title">觀察清單</div>
         <div class="row">
-          <button id="fitContent" class="btn">適應內容</button>
-          <button id="resetZoom" class="btn">重置縮放</button>
+          <input id="watchAddInput" class="input" placeholder="加入 1101、2330…" />
+          <button id="watchAddBtn" class="btn">加入</button>
+        </div>
+        <div id="watchHint" class="status">
+          加入的股票會出現在上方標籤，也可用於比較圖。
+        </div>
+      </div>
+
+      <!-- 指標 -->
+      <div class="group">
+        <div class="group-title">技術指標</div>
+        <label class="switch">
+          <input type="checkbox" id="sma20" class="indicator-checkbox" checked>
+          SMA(20)
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="sma50" class="indicator-checkbox" checked>
+          SMA(50)
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="ema12" class="indicator-checkbox">
+          EMA(12)
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="ema26" class="indicator-checkbox" checked>
+          EMA(26)
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="bollinger" class="indicator-checkbox" checked>
+          布林帶(20, k=2)
+        </label>
+      </div>
+
+      <!-- 視圖控制 -->
+      <div class="group">
+        <div class="group-title">視圖</div>
+        <div class="view-row">
+          <button id="fitContent" class="btn" style="flex:1">適應內容</button>
+          <button id="resetZoom" class="btn" style="flex:1">重置縮放</button>
         </div>
       </div>
     </aside>
 
-    <!-- 右側圖表 -->
-    <main class="content">
-      <div class="toolbar">
-        <span class="tag" id="tagSymbol">1101.TW</span>
-        <span class="tag" id="tagRange">3個月</span>
-        <span style="color:var(--muted)">K 線 + 成交量</span>
+    <!-- 右側圖表區 -->
+    <main class="main">
+      <!-- 上方 tab 列 -->
+      <div class="topbar">
+        <div id="symbolTabs" class="tab-row">
+          <!-- 動態產生股票 tab -->
+        </div>
+        <div class="page-tabs">
+          <button id="tabSingle" class="tab-btn active">單一圖</button>
+          <button id="tabCompare" class="tab-btn">比較圖</button>
+        </div>
       </div>
-      <div class="charts">
-        <div id="priceChart" class="chart"></div>
-        <div id="volChart" class="chart"></div>
-      </div>
-      <div class="hud" id="hud">
-        <span class="kv"><span class="label">時間</span><span id="iTime">—</span></span>
-        <span class="kv"><span class="label">開</span><span id="iOpen">—</span></span>
-        <span class="kv"><span class="label">高</span><span id="iHigh">—</span></span>
-        <span class="kv"><span class="label">低</span><span id="iLow">—</span></span>
-        <span class="kv"><span class="label">收</span><span id="iClose">—</span></span>
-        <span class="kv"><span class="label">量</span><span id="iVol">—</span></span>
-        <span class="kv"><span class="label">SMA20</span><span id="iSMA20" style="color:var(--muted)">—</span></span>
-        <span class="kv"><span class="label">EMA26</span><span id="iEMA26" style="color:var(--muted)">—</span></span>
+
+      <!-- 單一股票圖表 -->
+      <section id="mainChartPane" class="chart-pane">
+        <div id="chart"></div>
+        <div id="volumeChart"></div>
+      </section>
+
+      <!-- 比較圖（多股票） -->
+      <section id="comparePane" class="chart-pane hidden">
+        <div id="compareChart"></div>
+        <div class="compare-note">
+          ※ 比較圖會顯示觀察清單中所有股票的收盤價走勢，
+          並以各自區間的「第一天=100」做正規化。
+        </div>
+      </section>
+
+      <!-- 底部 HUD -->
+      <div id="hud">
+        <span class="kv"><span class="label">時間</span><span id="crosshairTime">—</span></span>
+        <span class="kv"><span class="label">開</span><span id="crosshairOpen">—</span></span>
+        <span class="kv"><span class="label">高</span><span id="crosshairHigh">—</span></span>
+        <span class="kv"><span class="label">低</span><span id="crosshairLow">—</span></span>
+        <span class="kv"><span class="label">收</span><span id="crosshairPrice">—</span></span>
+        <span class="kv"><span class="label">量</span><span id="crosshairVolume">—</span></span>
       </div>
     </main>
   </div>
 
-  <script>
-    // ======== 工具函式與常數 ========
-    const qs = (sel)=>document.querySelector(sel);
-    const $ = (id)=>document.getElementById(id);
-    const fmtN = (n, d=2)=> (n==null || isNaN(n)) ? '—' : Number(n).toFixed(d);
-    const fmtD = (t)=> t? new Date(t*1000).toISOString().slice(0,10) : '—';
-    const parseISOToSec = (s)=> Math.floor(Date.parse(s)/1000);
-
-    // 指標顏色：固定可分辨
-    const COLORS = {
-      sma20: '#3b82f6',   // 藍
-      sma50: '#f59e0b',   // 橘
-      ema12: '#a855f7',   // 紫
-      ema26: '#10b981',   // 綠
-      bbU  : '#94a3b8',   // 上軌
-      bbM  : '#cbd5e1',   // 中軌
-      bbL  : '#94a3b8'    // 下軌
-    };
-
-    class App {
-      constructor(){
-        this.chart = null;
-        this.volChart = null;
-        this.candle = null;
-        this.vol = null;
-        this.lines = {}; // 指標線
-
-        this.closeAt = new Map();
-        this.volAt = new Map();
-
-        this.symbol = $('symbol').value.toUpperCase();
-        this.range = $('range').value;
-
-        this.initCharts();
-        this.bindUI();
-        this.load();
-      }
-
-      initCharts(){
-        const pEl = $('priceChart');
-        const vEl = $('volChart');
-
-        this.chart = LightweightCharts.createChart(pEl, {
-          width: pEl.clientWidth, height: pEl.clientHeight,
-          layout:{ background:{color:'#10141b'}, textColor:'#e7edf6' },
-          grid:{ vertLines:{color:'#202733'}, horzLines:{color:'#202733'} },
-          rightPriceScale:{ borderColor:'#2a313c' },
-          timeScale:{ borderColor:'#2a313c', timeVisible:true, secondsVisible:false },
-          crosshair:{ mode: LightweightCharts.CrosshairMode.Normal },
-        });
-        this.candle = this.chart.addCandlestickSeries({
-          upColor: getComputedStyle(document.documentElement).getPropertyValue('--up').trim(),
-          downColor: getComputedStyle(document.documentElement).getPropertyValue('--down').trim(),
-          borderUpColor: getComputedStyle(document.documentElement).getPropertyValue('--up').trim(),
-          borderDownColor: getComputedStyle(document.documentElement).getPropertyValue('--down').trim(),
-          wickUpColor: getComputedStyle(document.documentElement).getPropertyValue('--up').trim(),
-          wickDownColor: getComputedStyle(document.documentElement).getPropertyValue('--down').trim(),
-        });
-
-        this.volChart = LightweightCharts.createChart(vEl, {
-          width:vEl.clientWidth, height:vEl.clientHeight,
-          layout:{ background:{color:'#0f141b'}, textColor:'#dfe6f3' },
-          grid:{ vertLines:{color:'#202733'}, horzLines:{color:'#202733'} },
-          rightPriceScale:{ borderColor:'#2a313c' }, timeScale:{ visible:false, borderColor:'#2a313c' }
-        });
-        this.vol = this.volChart.addHistogramSeries({ priceScaleId:'', priceFormat:{ type:'volume' } });
-        this.volChart.priceScale('').applyOptions({ scaleMargins:{ top:0.2, bottom:0 } });
-
-        // 時間軸同步
-        const sync = (src, dst) => src.timeScale().subscribeVisibleTimeRangeChange(()=>{
-          const r = src.timeScale().getVisibleRange(); if (r) dst.timeScale().setVisibleRange(r);
-        });
-        sync(this.chart, this.volChart); sync(this.volChart, this.chart);
-
-        // 十字線 HUD（兩張圖都訂閱）
-        const onMove = (p)=> this.updateHUDFromCrosshair(p);
-        this.chart.subscribeCrosshairMove(onMove); this.volChart.subscribeCrosshairMove(onMove);
-
-        // RWD
-        addEventListener('resize', ()=>{
-          this.chart.applyOptions({ width:pEl.clientWidth, height:pEl.clientHeight });
-          this.volChart.applyOptions({ width:vEl.clientWidth, height:vEl.clientHeight });
-        });
-      }
-
-      bindUI(){
-        $('loadBtn').onclick = ()=>{ this.symbol = $('symbol').value.toUpperCase(); this.load(); };
-        $('symbol').addEventListener('keypress', e=>{ if (e.key==='Enter'){ this.symbol=e.target.value.toUpperCase(); this.load(); }});
-        $('range').onchange = ()=>{ this.range = $('range').value; this.load(); };
-        $('fitContent').onclick = ()=>{ this.chart.timeScale().fitContent(); this.volChart.timeScale().fitContent(); };
-        $('resetZoom').onclick = ()=>{ this.chart.timeScale().resetTimeScale(); this.volChart.timeScale().resetTimeScale(); };
-        document.querySelectorAll('.indicator').forEach(cb=> cb.onchange = ()=> this.drawIndicators());
-      }
-
-      daysFromRange(){
-        return ({ '1M':30, '3M':90, '6M':180, '1Y':365, '2Y':730 })[this.range] || 90;
-      }
-
-      async load(){
-        try{
-          $('status').textContent = `載入 ${this.symbol}（${this.range}）…`;
-          $('tagSymbol').textContent = this.symbol;
-          $('tagRange').textContent = $('range').selectedOptions[0].textContent;
-
-          const days = this.daysFromRange();
-          const end = new Date();
-          const start = new Date(); start.setDate(end.getDate() - days);
-          const q = (d)=> d.toISOString().slice(0,10);
-
-          // 1) 取價格（你的 server.py /api/prices）
-          const res = await fetch(`/api/prices?symbol=${encodeURIComponent(this.symbol)}&start=${q(start)}&end=${q(end)}`);
-          const js = await res.json();
-          if (!res.ok) throw new Error(js.error || 'API /api/prices 失敗');
-
-          // 轉圖表資料：使用「秒」timestamp 以避免字串日期的相容性問題
-          const candles = js.items.map(d=>({
-            time: parseISOToSec(d.time),
-            open:+d.open, high:+d.high, low:+d.low, close:+d.close,
-          }));
-          const volumes = js.items.map(d=>({
-            time: parseISOToSec(d.time),
-            value: +(d.volume||0),
-            color: (+d.close >= +d.open) ? getComputedStyle(document.documentElement).getPropertyValue('--up').trim() : getComputedStyle(document.documentElement).getPropertyValue('--down').trim(),
-          }));
-
-          // 畫圖
-          this.candle.setData(candles);
-          this.vol.setData(volumes);
-          this.chart.timeScale().fitContent();
-          this.volChart.timeScale().fitContent();
-
-          // 快取（給 HUD 用）
-          this.closeAt.clear(); this.volAt.clear();
-          for (let i=0;i<candles.length;i++){
-            const d = candles[i];
-            this.closeAt.set(Number(d.time), +d.close);
-          }
-          for (let i=0;i<volumes.length;i++){
-            const d = volumes[i];
-            this.volAt.set(Number(d.time), +d.value);
-          }
-
-          // 2) 指標（/api/indicators）
-          await this.fetchAndDrawIndicators(q(start), q(end));
-
-          // HUD 顯示最後一根（避免 .at() 相容性問題）
-          if (candles.length){
-            const last = candles[candles.length - 1];
-            this.renderHUD(last.time, last, this.volAt.get(Number(last.time)));
-          }
-
-          $('status').textContent = `完成：${this.symbol}（${candles.length} 筆）`;
-        }catch(e){
-          console.error(e);
-          $('status').textContent = `失敗：${e.message}`;
-        }
-      }
-
-      async fetchAndDrawIndicators(startISO, endISO){
-        const needSMA = [];
-        const needEMA = [];
-        if ($('sma20').checked) needSMA.push(20);
-        if ($('sma50').checked) needSMA.push(50);
-        if ($('ema12').checked) needEMA.push(12);
-        if ($('ema26').checked) needEMA.push(26);
-        const bb = $('bb').checked ? 20 : 0;
-
-        const url = `/api/indicators?symbol=${encodeURIComponent(this.symbol)}&start=${startISO}&end=${endISO}`+
-                    `&sma=${needSMA.join(',')}&ema=${needEMA.join(',')}&bb=${bb}&k=2`;
-        const res = await fetch(url); const js = await res.json();
-        if (!res.ok) throw new Error(js.error || 'API /api/indicators 失敗');
-
-        // 清掉舊線
-        for (const key in this.lines){ try{ this.chart.removeSeries(this.lines[key]); }catch{} }
-        this.lines = {};
-
-        // 補一個轉換函數
-        const toLine = (arr)=> arr.filter(x=>x.value!=null).map(x=>({ time: parseISOToSec(x.time), value:+x.value }));
-
-        // 畫 SMA / EMA
-        if (js.sma){
-          if (js.sma['20']){ this.lines.sma20 = this.chart.addLineSeries({ lineWidth:2, color: COLORS.sma20 }); this.lines.sma20.setData(toLine(js.sma['20'])); }
-          if (js.sma['50']){ this.lines.sma50 = this.chart.addLineSeries({ lineWidth:2, color: COLORS.sma50 }); this.lines.sma50.setData(toLine(js.sma['50'])); }
-        }
-        if (js.ema){
-          if (js.ema['12']){ this.lines.ema12 = this.chart.addLineSeries({ lineWidth:2, color: COLORS.ema12 }); this.lines.ema12.setData(toLine(js.ema['12'])); }
-          if (js.ema['26']){ this.lines.ema26 = this.chart.addLineSeries({ lineWidth:2, color: COLORS.ema26 }); this.lines.ema26.setData(toLine(js.ema['26'])); }
-        }
-        if (js.bb){
-          this.lines.bbU = this.chart.addLineSeries({ lineWidth:1, color: COLORS.bbU });
-          this.lines.bbM = this.chart.addLineSeries({ lineWidth:2, color: COLORS.bbM });
-          this.lines.bbL = this.chart.addLineSeries({ lineWidth:1, color: COLORS.bbL });
-          this.lines.bbU.setData(toLine(js.bb.upper));
-          this.lines.bbM.setData(toLine(js.bb.middle));
-          this.lines.bbL.setData(toLine(js.bb.lower));
-        }
-      }
-
-      drawIndicators(){ this.load(); }
-
-      updateHUDFromCrosshair(param){
-        if (!param || param.time==null){ this.renderHUD(null,null,null,true); return; }
-        const ts = Number(param.time);
-        let k = null;
-        if (param.seriesData && typeof param.seriesData.get==='function') k = param.seriesData.get(this.candle) || null;
-        const ohlc = k ? {open:k.open, high:k.high, low:k.low, close:k.close} : {open:undefined, high:undefined, low:undefined, close:this.closeAt.get(ts)};
-        const vol = this.volAt.get(ts);
-        this.renderHUD(ts, ohlc, vol);
-      }
-
-      renderHUD(ts, ohlc, volume, clear=false){
-        if (clear){ $('iTime').textContent='—'; $('iOpen').textContent='—'; $('iHigh').textContent='—'; $('iLow').textContent='—'; $('iClose').textContent='—'; $('iVol').textContent='—'; $('iSMA20').textContent='—'; $('iEMA26').textContent='—'; return; }
-        $('iTime').textContent = fmtD(ts);
-        $('iOpen').textContent = fmtN(ohlc?.open);
-        $('iHigh').textContent = fmtN(ohlc?.high);
-        $('iLow').textContent  = fmtN(ohlc?.low);
-        $('iClose').textContent= fmtN(ohlc?.close);
-        if (volume!=null){
-          const n = Number(volume);
-          $('iVol').textContent = n>=1e8? (n/1e8).toFixed(2)+' 億' : n>=1e4? (n/1e4).toFixed(2)+' 萬' : String(n);
-        } else {
-          $('iVol').textContent = '—';
-        }
-        // 額外帶兩個指標值（若有）— 讀最後一筆的 value
-        try{
-          const lastVal = (series)=>{
-            if (!series || !series.data) return null;
-            const arr = series.data();
-            if (!arr || !arr.length) return null;
-            const p = arr[arr.length - 1];
-            return p && typeof p.value === 'number' ? p.value : null;
-          };
-          if (this.lines.sma20) $('iSMA20').textContent = fmtN(lastVal(this.lines.sma20));
-          if (this.lines.ema26) $('iEMA26').textContent = fmtN(lastVal(this.lines.ema26));
-        }catch{}
-      }
-    }
-
-    window.addEventListener('load', ()=> new App());
-  </script>
+  <!-- 主程式 -->
+  <script src="script.js"></script>
 </body>
 </html>
